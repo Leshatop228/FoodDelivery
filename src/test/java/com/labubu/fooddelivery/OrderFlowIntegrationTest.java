@@ -38,7 +38,7 @@ class OrderFlowIntegrationTest {
         String clientAuth = basicAuth("client@example.com", "client");
         String adminAuth = basicAuth("admin@example.com", "admin");
 
-        // 1. Клиент создаёт заказ (берём первое блюдо id=1 из Liquibase)
+
         String createOrderJson = """
                 {
                   "address": "ул. Пушкина, д. 10",
@@ -56,13 +56,13 @@ class OrderFlowIntegrationTest {
         JsonNode createdOrder = objectMapper.readTree(orderResponse);
         long orderId = createdOrder.get("id").asLong();
 
-        // 2. Просмотр заказа по ID
+
         mockMvc.perform(get("/api/orders/" + orderId)
                         .header("Authorization", adminAuth))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(orderId));
 
-        // 3. Поиск, фильтрация и сортировка заказов
+
         mockMvc.perform(get("/api/orders")
                         .header("Authorization", adminAuth)
                         .param("status", "PENDING_PAYMENT")
@@ -74,7 +74,7 @@ class OrderFlowIntegrationTest {
                         .header("Authorization", adminAuth))
                 .andExpect(status().isOk());
 
-        // 4. Оплата заказа
+
         String payJson = "{\"orderId\": " + orderId + "}";
         mockMvc.perform(post("/api/payments")
                         .header("Authorization", clientAuth)
@@ -82,7 +82,7 @@ class OrderFlowIntegrationTest {
                         .content(payJson))
                 .andExpect(status().isOk());
 
-        // 5. Назначение курьера
+
         String assignJson = """
                 {"orderId": %d, "courierName": "Иван Курьер", "etaMinutes": 25}
                 """.formatted(orderId);
@@ -92,12 +92,12 @@ class OrderFlowIntegrationTest {
                         .content(assignJson))
                 .andExpect(status().isOk());
 
-        // 6. Завершение доставки
+
         mockMvc.perform(post("/api/deliveries/" + orderId + "/complete")
                         .header("Authorization", adminAuth))
                 .andExpect(status().isOk());
 
-        // 7. Ручное обновление статуса админом
+
         mockMvc.perform(patch("/api/orders/" + orderId + "/status")
                         .header("Authorization", adminAuth)
                         .contentType(MediaType.APPLICATION_JSON)

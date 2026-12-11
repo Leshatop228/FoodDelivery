@@ -37,12 +37,12 @@ class MenuIntegrationTest {
     void fullMenuCrudFlow() throws Exception {
         String adminAuth = basicAuth("admin@example.com", "admin");
 
-        // 1. Получить список блюд из БД (5 блюд из Liquibase)
+
         mockMvc.perform(get("/api/menu").header("Authorization", adminAuth))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].name").exists());
 
-        // 2. Создать новое блюдо
+
         String createJson = """
                 {"name": "Тестовый суп", "price": 350.00, "calories": 250}
                 """;
@@ -57,12 +57,12 @@ class MenuIntegrationTest {
         JsonNode created = objectMapper.readTree(response);
         long id = created.get("id").asLong();
 
-        // 3. Получить по ID
+
         mockMvc.perform(get("/api/menu/" + id).header("Authorization", adminAuth))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id));
 
-        // 4. Обновить блюдо
+
         String updateJson = """
                 {"name": "Обновлённый суп", "price": 400.00, "calories": 300}
                 """;
@@ -73,7 +73,7 @@ class MenuIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Обновлённый суп"));
 
-        // 5. Удалить блюдо
+
         mockMvc.perform(delete("/api/menu/" + id).header("Authorization", adminAuth))
                 .andExpect(status().isOk());
     }
