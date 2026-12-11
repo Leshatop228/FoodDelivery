@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Доставка еды — Клиент</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a href="/client.html" class="brand">FoodDelivery</a>
+        <nav class="nav">
+            <a href="/client.html" class="nav-link active">Меню и заказы</a>
+            <a href="#" class="nav-link" onclick="logout()">Выйти</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <div id="alert" class="alert hidden"></div>
+
+    <h1 class="page-title">Меню и заказы</h1>
+    <div class="grid-2">
+        <section class="card">
+            <h2 class="card-title">Меню блюд</h2>
+            <div id="menu-body" class="menu-grid"></div>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">Оформление заказа</h2>
+            <ul id="cart-list" class="cart-list">
+                <li class="muted">Корзина пуста</li>
+            </ul>
+            <div class="cart-total">
+                Итого: <strong id="cart-total">0</strong> ₽
+            </div>
+
+            <form id="order-form" class="form">
+                <label class="field">
+                    <span>Адрес доставки</span>
+                    <input type="text" id="address" placeholder="куда доставить" required>
+                </label>
+                <label class="field">
+                    <span>Способ оплаты</span>
+                    <select id="paymentMethod">
+                        <option value="card">Карта (успех)</option>
+                        <option value="fail">Ошибка оплаты (fail)</option>
+                    </select>
+                </label>
+                <button type="submit" class="btn primary btn-block">Оформить и оплатить</button>
+            </form>
+        </section>
+    </div>
+
+    <section class="card">
+        <div class="card-header">
+            <h2 class="card-title">Мои заказы</h2>
+            <button type="button" id="refresh-orders" class="btn">Обновить</button>
+        </div>
+        <table class="table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Адрес</th>
+                <th>Сумма</th>
+                <th>Курьер</th>
+                <th>Статус</th>
+            </tr>
+            </thead>
+            <tbody id="orders-body"></tbody>
+        </table>
+    </section>
+</main>
+
+<script>
+    if (!localStorage.getItem('auth')) window.location.href = '/';
+    function logout() { localStorage.removeItem('auth'); window.location.href = '/'; }
+</script>
+<script src="/js/app.js"></script>
+</body>
+</html>

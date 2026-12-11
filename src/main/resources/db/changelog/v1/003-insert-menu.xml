@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="3-insert-menu" author="author">
+        <insert tableName="menu_items">
+            <column name="name" value="Пицца пепперони"/>
+            <column name="price" valueNumeric="550.00"/>
+            <column name="calories" valueNumeric="680"/>
+        </insert>
+        <insert tableName="menu_items">
+            <column name="name" value="Цезарь с курицей"/>
+            <column name="price" valueNumeric="450.00"/>
+            <column name="calories" valueNumeric="320"/>
+        </insert>
+        <insert tableName="menu_items">
+            <column name="name" value="Борщ с пампушками"/>
+            <column name="price" valueNumeric="390.00"/>
+            <column name="calories" valueNumeric="290"/>
+        </insert>
+        <insert tableName="menu_items">
+            <column name="name" value="Греческий салат"/>
+            <column name="price" valueNumeric="420.00"/>
+            <column name="calories" valueNumeric="210"/>
+        </insert>
+        <insert tableName="menu_items">
+            <column name="name" value="Бургер классический"/>
+            <column name="price" valueNumeric="490.00"/>
+            <column name="calories" valueNumeric="610"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

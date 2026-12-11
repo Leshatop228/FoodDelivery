@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель — Доставка еды</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a href="/admin.html" class="brand">FoodDelivery — Админ</a>
+        <nav class="nav">
+            <a href="/admin.html" class="nav-link active">Админ-панель</a>
+            <a href="#" class="nav-link" onclick="logout()">Выйти</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <h1 class="page-title">Панель администратора</h1>
+    <nav class="section-nav"><a href="#menu">Меню</a><a href="#orders">Заказы и доставка</a><a href="#stats">Статистика</a></nav>
+    <div id="alert" class="alert hidden"></div>
+
+    <section class="card" id="menu">
+        <h2 class="card-title">Управление меню</h2>
+        <form id="menu-form" class="form-inline">
+            <input type="hidden" id="item-id">
+            <input type="text" id="item-name" placeholder="Название блюда" required>
+            <input type="number" id="item-calories" placeholder="Калории" min="1" required>
+            <input type="number" id="item-price" placeholder="Цена (₽)" min="1" required>
+            <button type="submit" class="btn primary">Сохранить</button>
+            <button type="button" id="reset-form" class="btn">Сброс</button>
+        </form>
+
+        <table class="table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Название</th>
+                <th>Цена</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody id="admin-menu-body"></tbody>
+        </table>
+    </section>
+
+    <section class="card" id="orders">
+        <div class="card-header">
+            <h2 class="card-title">Управление заказами и доставкой</h2>
+            <button type="button" id="refresh-admin-orders" class="btn">Обновить</button>
+        </div>
+        <table class="table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Адрес</th>
+                <th>Курьер</th>
+                <th>Статус</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody id="admin-orders-body"></tbody>
+        </table>
+    </section>
+
+    <section class="card" id="stats">
+        <h2 class="card-title">Статистика заказов</h2>
+        <p id="stats-summary">Загрузка...</p>
+        <canvas id="ordersChart" height="100"></canvas>
+    </section>
+</main>
+
+<script>
+    if (!localStorage.getItem('auth')) window.location.href = '/';
+    function logout() { localStorage.removeItem('auth'); window.location.href = '/'; }
+
+    async function loadStats() {
+        const res = await fetch('/api/orders', {
+            headers: { Authorization: localStorage.getItem('auth') || '' }
+        });
+        if (!res.ok) return;
+        const orders = await res.json();
+        const total = orders.length;
+
+        const paidOrders = orders.filter(o =>
+            ['PAID', 'PENDING_DELIVERY', 'DELIVERED']
+                .includes(o.orderStatus)
+        );
+
+        const sum = paidOrders.reduce(
+            (s, o) => s + Number(o.totalAmount || 0), 0
+        );
+
+        const avg = paidOrders.length
+            ? Math.round(sum / paidOrders.length)
+            : 0;
+        document.getElementById('stats-summary').textContent =
+            `Всего заказов: ${total} | Выручка: ${sum} ₽ | Средний чек: ${avg} ₽`;
+
+        const counts = {};
+        orders.forEach(o => counts[o.orderStatus] = (counts[o.orderStatus] || 0) + 1);
+        new Chart(document.getElementById('ordersChart'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(counts),
+                datasets: [{ label: 'Количество заказов', data: Object.values(counts), backgroundColor: '#5b7cfa' }]
+            }
+        });
+    }
+    loadStats();
+</script>
+<script src="/js/admin.js"></script>
+</body>
+</html>
